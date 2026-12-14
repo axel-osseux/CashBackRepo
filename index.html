@@ -1,485 +1,724 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Krezio — Apprends. Simule. Investis.</title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <style>html { scroll-behavior: smooth; }</style>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #0a0a0f;
-      --surface: #13131a;
-      --surface2: #1c1c27;
-      --accent: #c8f135;
-      --text: #f0f0f5;
-      --muted: #6b6b80;
-      --border: #2a2a38;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Krezio — Apprends. Simule. Investis.</title>
+<meta name="description" content="Krezio prépare une appli pour transformer l'arrondi de tes achats et ton cashback en investissement, en apprenant la finance pas à pas. Liste d'attente ouverte, simulateur pédagogique en accès libre.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Krezio — Apprends. Simule. Investis.">
+<meta property="og:description" content="L'arrondi de tes achats et ton cashback, transformés en investissement. Projet en préparation : teste le simulateur et rejoins la liste d'attente.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Krezio — Apprends. Simule. Investis.">
+<meta name="twitter:description" content="L'arrondi de tes achats et ton cashback, transformés en investissement. Projet en préparation : teste le simulateur et rejoins la liste d'attente.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0f0d'/%3E%3Cpath d='M18 14v36M18 32l16-18M22 28l18 22' stroke='%23b6ff3c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0a0f0d; --bg2:#0e1511; --panel:#121b15; --panel2:#162219;
+    --line:#24352a; --line-soft:#1b2a20;
+    --ink:#eef6ee; --muted:#a9bdaa; --faint:#7e947f;
+    --neon:#b6ff3c; --neon-ink:#16240a; --neon-dim:#2a4416;
+    --amber:#ffc857;
+    --radius:18px;
+    --font:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  ::selection{background:var(--neon);color:var(--neon-ink)}
+  a{color:var(--neon)}
+  :focus-visible{outline:3px solid var(--neon);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{line-height:1.12;letter-spacing:-.02em;margin:0}
+  p{margin:0}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* ---------- Barre du haut ---------- */
+  header{position:sticky;top:0;z-index:20;background:rgba(10,15,13,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
+  .bar{display:flex;align-items:center;gap:16px;min-height:60px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;padding:8px 0}
+  .brand svg{flex:none}
+  .brand .dot{color:var(--neon)}
+  nav.main{margin-left:auto;display:flex;gap:4px;align-items:center}
+  nav.main a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 12px;border-radius:10px}
+  nav.main a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--neon);color:var(--neon-ink);
+    font-weight:800;text-decoration:none;border:0;border-radius:999px;padding:13px 24px;font-size:1rem;cursor:pointer;
+    font-family:var(--font);min-height:48px;transition:transform .15s ease,background .15s ease}
+  .btn:hover{background:#c8ff66}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--neon);color:var(--neon)}
+  nav.main a.btn{color:var(--neon-ink);padding:10px 20px;min-height:44px;margin-left:8px}
+  nav.main a.btn:hover{color:var(--neon-ink)}
 
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
+  /* ---------- Hero ---------- */
+  .hero{padding:56px 0 64px;background:
+    radial-gradient(720px 420px at 85% -10%,rgba(182,255,60,.10),transparent 60%),
+    radial-gradient(560px 380px at -10% 30%,rgba(182,255,60,.05),transparent 60%)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .status{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel);
+    border-radius:999px;padding:7px 14px;font-size:.88rem;font-weight:700;color:var(--muted)}
+  .status .pulse{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+  h1{font-size:clamp(2.5rem,6vw,4rem);font-weight:850;margin:22px 0 18px}
+  h1 .hl{color:var(--neon)}
+  .lede{font-size:1.16rem;color:var(--muted);max-width:34rem}
+  .lede strong{color:var(--ink)}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .hero-note{margin-top:16px;font-size:.92rem;color:var(--faint)}
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      min-height: 100vh;
-    }
+  /* Carte exemple arrondi */
+  .phone{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .phone-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+  .phone-head h2{font-size:1rem;font-weight:800}
+  .tag-exemple{font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);
+    border:1px solid rgba(255,200,87,.45);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .phone-sub{color:var(--faint);font-size:.9rem;margin-bottom:14px}
+  .tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line-soft)}
+  .tx .ico{width:38px;height:38px;flex:none;border-radius:12px;background:var(--panel2);display:grid;place-items:center;color:var(--neon)}
+  .tx .what{font-weight:700}
+  .tx .when{color:var(--faint);font-size:.85rem}
+  .tx .amounts{margin-left:auto;text-align:right}
+  .tx .paid{font-weight:700}
+  .tx .round{color:var(--neon);font-weight:800;font-size:.92rem}
+  .phone-total{margin-top:14px;background:var(--neon-dim);border-radius:16px;padding:16px 18px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .phone-total .lbl{font-weight:700;font-size:.95rem}
+  .phone-total .lbl small{display:block;color:var(--muted);font-weight:600}
+  .phone-total .sum{font-size:1.7rem;font-weight:850;color:var(--neon)}
+  .phone-foot{margin-top:12px;font-size:.85rem;color:var(--faint)}
 
-    body::before {
-      content: '';
-      position: fixed; inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-      pointer-events: none; z-index: 1000; opacity: 0.4;
-    }
+  /* ---------- Sections ---------- */
+  section{padding:64px 0;scroll-margin-top:72px}
+  section.alt{background:var(--bg2);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+  .sec-head{max-width:42rem;margin-bottom:36px}
+  .sec-head h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:850;margin-bottom:12px}
+  .sec-head p{color:var(--muted);font-size:1.05rem}
 
-    /* NAV */
-    nav {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 24px 48px; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0;
-      background: rgba(10,10,15,0.85); backdrop-filter: blur(20px); z-index: 100;
-    }
-    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; text-decoration: none; color: inherit; }
-    .logo span { color: var(--accent); }
-    nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
-    nav a:hover { color: var(--text); }
-    .nav-cta { background: var(--accent); color: #0a0a0f !important; padding: 10px 24px; border-radius: 100px; font-weight: 500; transition: transform 0.2s, box-shadow 0.2s !important; }
-    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(200,241,53,0.3); }
+  .badge{display:inline-block;font-size:.74rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase;
+    border-radius:999px;padding:3px 10px;vertical-align:middle;white-space:nowrap}
+  .badge.now{background:var(--neon);color:var(--neon-ink)}
+  .badge.soon{background:transparent;color:var(--amber);border:1px solid rgba(255,200,87,.55)}
 
-    /* HERO */
-    .hero { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 80px 24px; position: relative; }
-    .hero::before { content: ''; position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-    .hero::after { content: ''; position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(200,241,53,0.08) 0%, transparent 70%); top: 30%; right: 10%; pointer-events: none; }
+  /* État du projet */
+  .state-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .state-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .state-card h3{font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .state-card ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .state-card li{display:flex;gap:12px;color:var(--muted)}
+  .state-card li strong{color:var(--ink)}
+  .state-card li svg{flex:none;margin-top:3px}
+  .ok{color:var(--neon)} .wait{color:var(--amber)}
 
-    .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 100px; padding: 8px 16px; font-size: 0.8rem; color: var(--muted); margin-bottom: 32px; animation: fadeUp 0.6s ease both; }
-    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  /* Étapes */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .step .n{font-family:var(--mono);font-weight:800;color:var(--neon);font-size:.95rem;
+    border:1px solid var(--neon-dim);background:var(--panel2);width:36px;height:36px;border-radius:50%;
+    display:grid;place-items:center;margin-bottom:16px}
+  .step h3{font-size:1.12rem;font-weight:800;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .step p{color:var(--muted)}
 
-    h1 {
-      font-family: 'Syne', sans-serif;
-      font-size: clamp(2rem, 6vw, 5.5rem);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      max-width: 100%;
-      width: 100%;
-      overflow-wrap: break-word;
-      word-break: break-word;
-      animation: fadeUp 0.6s 0.1s ease both;
-    }
-    h1 em { font-style: normal; color: var(--accent); }
-    h1 .purple { color: #a78bfa; }
+  /* ---------- Simulateur ---------- */
+  .sim{display:grid;grid-template-columns:1fr 1fr;gap:28px;background:var(--panel);
+    border:1px solid var(--line);border-radius:24px;padding:30px}
+  .sim-controls{display:grid;gap:26px;align-content:start}
+  .ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:750;margin-bottom:4px}
+  .ctl label .val{font-family:var(--mono);font-size:1.25rem;font-weight:800;color:var(--neon);white-space:nowrap}
+  .ctl .hint{color:var(--faint);font-size:.88rem;margin-bottom:8px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;
+    background:var(--neon);border:3px solid var(--bg);margin-top:-11px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--neon);border:3px solid var(--bg)}
+  .scale{display:flex;justify-content:space-between;color:var(--faint);font-size:.82rem;font-family:var(--mono)}
+  .sim-results{display:flex;flex-direction:column}
+  .sim-total-lbl{color:var(--muted);font-weight:700}
+  .sim-total{font-size:clamp(2.2rem,5vw,3rem);font-weight:850;color:var(--neon);line-height:1.1;font-family:var(--mono);letter-spacing:-.03em}
+  .sim-rows{margin:18px 0 6px;display:grid;gap:10px}
+  .sim-row{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;background:var(--panel2);border-radius:12px}
+  .sim-row .k{color:var(--muted);font-weight:650}
+  .sim-row .v{font-family:var(--mono);font-weight:800}
+  .sim-row .v.gain{color:var(--neon)}
+  .chart{margin-top:16px}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:8px;font-size:.88rem;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:8px}
+  .sw{width:14px;height:14px;border-radius:4px;flex:none}
+  .sw.invested{background:#5b7a5e}.sw.gains{background:var(--neon)}
+  .formula{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px;color:var(--muted);font-size:.93rem}
+  .formula code{font-family:var(--mono);color:var(--ink);background:var(--panel2);padding:2px 8px;border-radius:6px;font-size:.88em}
+  .warn{margin-top:14px;background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.35);
+    border-radius:12px;padding:14px 16px;color:#f3ddae;font-size:.93rem}
+  .warn strong{color:var(--amber)}
 
-    .hero-sub { margin-top: 24px; font-size: 1.15rem; color: var(--muted); max-width: 540px; line-height: 1.7; animation: fadeUp 0.6s 0.2s ease both; }
+  /* ---------- Modules ---------- */
+  .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .module{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .module .ico{width:46px;height:46px;border-radius:14px;background:var(--panel2);display:grid;place-items:center;color:var(--neon);margin-bottom:16px}
+  .module h3{font-size:1.1rem;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  .module p{color:var(--muted);font-size:.97rem}
+  .module .topics{margin-top:14px;color:var(--faint);font-size:.88rem}
 
-    /* COUNTER */
-    .counter-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(200,241,53,0.08); border: 1px solid rgba(200,241,53,0.2); border-radius: 100px; padding: 8px 18px; font-size: 0.85rem; color: var(--accent); }
+  /* ---------- Waitlist ---------- */
+  .waitlist{background:radial-gradient(640px 360px at 50% -20%,rgba(182,255,60,.12),transparent 65%)}
+  .wl-card{max-width:640px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+    border-radius:24px;padding:34px}
+  .wl-card h2{font-size:clamp(1.7rem,4vw,2.2rem);font-weight:850;margin-bottom:10px}
+  .wl-card>p{color:var(--muted);margin-bottom:24px}
+  .field label{display:block;font-weight:750;margin-bottom:8px}
+  .field input[type=email]{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);
+    background:var(--bg2);color:var(--ink);font-size:1.05rem;padding:12px 16px;font-family:var(--font)}
+  .field input[type=email]::placeholder{color:var(--faint)}
+  .field input[type=email]:focus{border-color:var(--neon);outline:none;box-shadow:0 0 0 3px rgba(182,255,60,.25)}
+  .consent{display:flex;gap:12px;align-items:flex-start;margin:18px 0;cursor:pointer;
+    padding:14px;border:1px solid var(--line-soft);border-radius:14px;background:var(--bg2)}
+  .consent input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--neon);cursor:pointer}
+  .consent span{color:var(--muted);font-size:.95rem}
+  .consent strong{color:var(--ink)}
+  .form-error{display:none;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.45);
+    color:#ffc4c4;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:650}
+  .form-error.show{display:block}
+  .wl-card .btn{width:100%}
+  .demo-note{margin-top:16px;font-size:.9rem;color:var(--amber);text-align:center}
+  .wl-success{display:none;text-align:center;padding:12px 0 4px}
+  .wl-success.show{display:block}
+  .wl-success .check{width:64px;height:64px;border-radius:50%;background:var(--neon-dim);
+    display:grid;place-items:center;margin:0 auto 18px;color:var(--neon)}
+  .wl-success h3{font-size:1.4rem;font-weight:850;margin-bottom:8px}
+  .wl-success p{color:var(--muted)}
 
-    /* WAITLIST */
-    .waitlist-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; animation: fadeUp 0.6s 0.3s ease both; }
-    .waitlist-form { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-    .waitlist-form input { background: var(--surface); border: 1px solid var(--border); border-radius: 100px; padding: 14px 24px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; width: 300px; outline: none; transition: border-color 0.2s; }
-    .waitlist-form input:focus { border-color: var(--accent); }
-    .waitlist-form input::placeholder { color: var(--muted); }
-    .waitlist-form input.error { border-color: #ef4444; }
-    .waitlist-form input.ok { border-color: var(--accent); }
-    .btn-primary { background: var(--accent); color: #0a0a0f; border: none; border-radius: 100px; padding: 14px 32px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s; white-space: nowrap; }
-    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,241,53,0.35); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .form-msg { font-size: 0.88rem; min-height: 20px; }
-    .form-msg.error { color: #ef4444; }
-    .form-msg.success { color: var(--accent); }
-    .form-msg.info { color: var(--muted); }
+  /* ---------- FAQ ---------- */
+  .faq{max-width:760px}
+  details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:12px}
+  summary{cursor:pointer;font-weight:750;padding:18px 20px;min-height:52px;list-style:none;
+    display:flex;justify-content:space-between;align-items:center;gap:16px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-family:var(--mono);color:var(--neon);font-size:1.3rem;font-weight:800;flex:none}
+  details[open] summary::after{content:"–"}
+  details .a{padding:0 20px 20px;color:var(--muted)}
+  details .a strong{color:var(--ink)}
 
-    /* SUCCESS */
-    .success-state { display: none; flex-direction: column; align-items: center; gap: 8px; animation: fadeUp 0.5s ease both; }
-    .success-icon { width: 56px; height: 56px; background: rgba(200,241,53,0.1); border: 1px solid rgba(200,241,53,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
-    .success-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--accent); }
-    .success-sub { color: var(--muted); font-size: 0.9rem; text-align: center; }
+  /* ---------- Pied de page ---------- */
+  footer{border-top:1px solid var(--line-soft);background:var(--bg2);padding:48px 0 40px}
+  .foot-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:36px;margin-bottom:36px}
+  footer h3{font-size:1rem;font-weight:800;margin-bottom:12px}
+  footer p,footer li{color:var(--muted);font-size:.94rem}
+  footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  footer a{color:var(--muted);text-decoration:none;display:inline-block;padding:4px 0}
+  footer a:hover{color:var(--neon)}
+  .legal{border-top:1px solid var(--line-soft);padding-top:24px;display:grid;gap:14px}
+  .legal h3{margin-bottom:4px}
+  .legal p{font-size:.9rem}
+  .risk{border:1px solid rgba(255,200,87,.35);background:rgba(255,200,87,.06);border-radius:12px;padding:16px 18px}
+  .risk p{color:#f3ddae}
+  .copyright{margin-top:28px;color:var(--faint);font-size:.88rem;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 
-    .social-proof { color: var(--muted); font-size: 0.85rem; animation: fadeUp 0.6s 0.4s ease both; }
-    .social-proof strong { color: var(--text); }
-
-    /* SECTIONS */
-    .section { padding: 100px 48px; max-width: 1100px; margin: 0 auto; }
-    .section-label { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; font-weight: 600; }
-    .section-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; max-width: 600px; }
-
-    /* CARDS */
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 60px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px; transition: border-color 0.3s, transform 0.3s; position: relative; overflow: hidden; }
-    .card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(200,241,53,0.03) 0%, transparent 60%); opacity: 0; transition: opacity 0.3s; }
-    .card:hover { border-color: rgba(200,241,53,0.3); transform: translateY(-4px); }
-    .card:hover::before { opacity: 1; }
-    .card-icon { font-size: 2.2rem; margin-bottom: 20px; display: block; }
-    .card h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 12px; }
-    .card p { color: var(--muted); line-height: 1.7; font-size: 0.95rem; }
-
-    /* SIMULATOR */
-    .simulator-section { background: var(--surface); border: 1px solid var(--border); border-radius: 32px; padding: 60px; margin: 0 48px; position: relative; overflow: hidden; }
-    .simulator-section::before { content: ''; position: absolute; width: 500px; height: 500px; background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%); top: -100px; right: -100px; pointer-events: none; }
-    .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
-    .sim-title { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 20px; }
-    .sim-desc { color: var(--muted); line-height: 1.7; margin-bottom: 32px; }
-    .sim-stats { display: flex; gap: 32px; }
-    .stat-value { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); }
-    .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-    .sim-visual { background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 28px; }
-    .sim-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-    .sim-header-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-    .sim-amount { font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800; margin-bottom: 8px; }
-    .sim-change { font-size: 0.85rem; color: var(--accent); margin-bottom: 24px; }
-    .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
-    .bar { flex: 1; border-radius: 4px 4px 0 0; animation: growUp 1s ease both; }
-    @keyframes growUp { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }
-    .bar:nth-child(1)  { height: 30%;  background: var(--surface2);      animation-delay: 0.10s; }
-    .bar:nth-child(2)  { height: 45%;  background: var(--surface2);      animation-delay: 0.15s; }
-    .bar:nth-child(3)  { height: 38%;  background: var(--surface2);      animation-delay: 0.20s; }
-    .bar:nth-child(4)  { height: 55%;  background: var(--surface2);      animation-delay: 0.25s; }
-    .bar:nth-child(5)  { height: 48%;  background: var(--surface2);      animation-delay: 0.30s; }
-    .bar:nth-child(6)  { height: 65%;  background: rgba(200,241,53,0.4); animation-delay: 0.35s; }
-    .bar:nth-child(7)  { height: 72%;  background: rgba(200,241,53,0.5); animation-delay: 0.40s; }
-    .bar:nth-child(8)  { height: 80%;  background: rgba(200,241,53,0.6); animation-delay: 0.45s; }
-    .bar:nth-child(9)  { height: 88%;  background: rgba(200,241,53,0.8); animation-delay: 0.50s; }
-    .bar:nth-child(10) { height: 100%; background: var(--accent);        animation-delay: 0.55s; }
-
-    /* MODULES */
-    .modules-row { display: flex; gap: 16px; margin-top: 60px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
-    .module-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; min-width: 220px; flex-shrink: 0; transition: border-color 0.3s, transform 0.3s; cursor: pointer; }
-    .module-card:hover { border-color: rgba(200,241,53,0.4); transform: translateY(-3px); }
-    .module-emoji { font-size: 2rem; margin-bottom: 16px; display: block; }
-    .module-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
-    .module-count { font-size: 0.8rem; color: var(--muted); }
-    .progress-bar { height: 3px; background: var(--surface2); border-radius: 100px; margin-top: 16px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--accent); border-radius: 100px; }
-
-    /* CTA */
-    .cta-section { text-align: center; padding: 120px 48px; position: relative; }
-    .cta-section::before { content: ''; position: absolute; width: 800px; height: 400px; background: radial-gradient(ellipse, rgba(124,58,237,0.12) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
-    .cta-title { font-family: 'Syne', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 20px; }
-    .cta-sub { color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; }
-
-    /* FOOTER */
-    footer { border-top: 1px solid var(--border); padding: 32px 48px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.85rem; }
-
-    /* FLOATING */
-    .float-tag { position: absolute; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 0.8rem; animation: float 4s ease-in-out infinite; }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-    .float-tag-1 { top: 20%; left: 5%; }
-    .float-tag-2 { top: 40%; right: 5%; animation-delay: 1.5s; }
-    .tag-label { color: var(--muted); font-size: 0.7rem; margin-bottom: 4px; }
-    .tag-value { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--accent); }
-
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* ── RESPONSIVE MOBILE ── */
-    @media (max-width: 768px) {
-      nav { padding: 16px 20px; }
-      .nav-links { display: none !important; }
-      .nav-cta { padding: 8px 16px; font-size: 0.82rem; }
-
-      .hero { padding: 48px 20px; min-height: auto; }
-
-      /* Titre réduit pour que "investissements" tienne sur une ligne */
-      h1 { font-size: 1.8rem; letter-spacing: -0.01em; line-height: 1.15; }
-
-      .hero-sub { font-size: 0.95rem; }
-
-      .waitlist-form { flex-direction: column; align-items: center; width: 100%; }
-      .waitlist-form input { width: 100%; max-width: 100%; }
-      .btn-primary { width: 100%; max-width: 100%; }
-
-      .section { padding: 60px 20px; }
-      .section-title { font-size: 1.8rem; }
-      .grid-3 { grid-template-columns: 1fr; }
-
-      .simulator-section { margin: 0 20px; padding: 32px 20px; }
-      .sim-grid { grid-template-columns: 1fr; gap: 32px; }
-      .sim-title { font-size: 1.6rem; }
-      .sim-stats { flex-wrap: wrap; gap: 20px; }
-
-      .module-card { min-width: 180px; padding: 20px; }
-
-      .float-tag { display: none; }
-
-      .cta-section { padding: 80px 20px; }
-      .cta-title { font-size: 2rem; }
-
-      footer { flex-direction: column; gap: 10px; text-align: center; padding: 24px 20px; font-size: 0.78rem; }
-    }
-
-    @media (max-width: 390px) {
-      h1 { font-size: 1.35rem; }
-    }
-  </style>
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:36px}
+    .state-grid,.sim{grid-template-columns:1fr}
+    .steps,.modules{grid-template-columns:1fr 1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    nav.main a:not(.btn){display:none}
+  }
+  @media (max-width:600px){
+    .hero{padding:36px 0 48px}
+    section{padding:48px 0}
+    .steps,.modules,.foot-grid{grid-template-columns:1fr}
+    .sim{padding:22px}
+    .wl-card{padding:26px 20px}
+    .hero-cta .btn{flex:1 1 auto}
+    .phone-total .sum{font-size:1.45rem}
+  }
+</style>
 </head>
 <body>
 
-  <nav>
-    <a href="#" class="logo">Kre<span>zio</span></a>
-    <div class="nav-links" style="display:flex;gap:32px;">
-      <a href="#apprendre">Apprendre</a>
-      <a href="#simuler">Simuler</a>
-      <a href="#investir">Investir</a>
-    </div>
-    <a href="#waitlist-cta" class="nav-cta" onclick="scrollToWaitlist(event)">Rejoindre la bêta</a>
-  </nav>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Krezio, retour en haut de page">
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#162219"/><path d="M18 14v36M18 32l16-18M22 28l18 22" stroke="#b6ff3c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <span>Krezio<span class="dot">.</span></span>
+    </a>
+    <nav class="main" aria-label="Navigation principale">
+      <a href="#etat">Où on en est</a>
+      <a href="#simulateur">Simulateur</a>
+      <a href="#modules">Modules</a>
+      <a href="#faq">Questions</a>
+      <a class="btn" href="#waitlist">Liste d'attente</a>
+    </nav>
+  </div>
+</header>
 
-  <section class="hero">
-    <div class="float-tag float-tag-1">
-      <div class="tag-label">Ton arrondi ce mois</div>
-      <div class="tag-value">+47,60 €</div>
-    </div>
-    <div class="float-tag float-tag-2">
-      <div class="tag-label">Projection 10 ans</div>
-      <div class="tag-value">+8 420 €</div>
-    </div>
+<main id="top">
 
-    <div class="badge"><div class="badge-dot"></div>Bêta ouverte — Places limitées</div>
-
-    <h1>
-      Transforme tes<br/>
-      <em>dépenses du quotidien</em><br/>
-      en <span class="purple">investissements</span>
-    </h1>
-
-    <p class="hero-sub">
-      Apprends la finance en 5 minutes par jour. Simule ta croissance.
-      Prépare-toi à investir ton cashback automatiquement sans douleur, sans jargon.
-    </p>
-
-    <div class="counter-badge" style="margin-top:32px;">
-      🔥 <span id="count-hero">...</span> personnes sur la waitlist
-    </div>
-
-    <div class="waitlist-wrap" id="waitlist" style="margin-top:24px;">
-      <div class="waitlist-form" id="form-hero">
-        <input type="email" id="email-hero" placeholder="ton@email.com"
-          onkeydown="if(event.key==='Enter') submitWaitlist('hero')" />
-        <button class="btn-primary" id="btn-hero" onclick="submitWaitlist('hero')">Je veux ma place →</button>
-      </div>
-      <div class="form-msg" id="msg-hero"></div>
-      <div class="success-state" id="success-hero">
-        <div class="success-icon">✓</div>
-        <div class="success-title">Bienvenue dans la bêta !</div>
-        <div class="success-sub">On te prévient en premier dès l'ouverture. Merci de nous rejoindre 🙌</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="apprendre">
-    <div class="section-label">Ce que tu vas trouver</div>
-    <h2 class="section-title">Tout ce qu'on t'a jamais appris sur l'argent</h2>
-    <div class="grid-3">
-      <div class="card"><span class="card-icon">🎓</span><h3>Apprentissage gamifié</h3><p>Modules courts façon Duolingo. ETF, Crypto, Or, Fiscalité — expliqués comme si t'avais 15 ans.</p></div>
-      <div class="card"><span class="card-icon">🤖</span><h3>Coach IA personnel</h3><p>Pose n'importe quelle question finance. Ton coach IA retient ton niveau et adapte ses réponses. 24/7.</p></div>
-      <div class="card"><span class="card-icon">📊</span><h3>Simulateurs temps réel</h3><p>Vois combien ton arrondi quotidien devient en 5, 10, 20 ans. Sans ouvrir Excel.</p></div>
-      <div class="card"><span class="card-icon">💸</span><h3>Cashback & arrondi</h3><p>Simule combien tu aurais épargné sans t'en rendre compte. Comme Bitstack mais pour tous les produits.</p></div>
-      <div class="card"><span class="card-icon">🏆</span><h3>Classements & badges</h3><p>Progresse, débloque des badges, défie ta communauté. La finance ennuyeuse, c'est fini.</p></div>
-      <div class="card"><span class="card-icon">🗺️</span><h3>Roadmap investisseur</h3><p>Un plan pas-à-pas pour ouvrir ton PEA, comprendre la flat tax, investir méthodiquement.</p></div>
-    </div>
-  </section>
-
-  <div class="simulator-section" id="simuler">
-    <div class="sim-grid">
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div class="wrap hero-grid">
       <div>
-        <div class="section-label">Simulateur</div>
-        <h2 class="sim-title">Et si tu arrondissais chaque achat à l'euro supérieur ?</h2>
-        <p class="sim-desc">En moyenne, ça représente 0,50€ par transaction. Pour 3 achats par jour, c'est 45€/mois qui peuvent travailler pour toi.</p>
-        <div class="sim-stats">
-          <div><div class="stat-value">5 ans</div><div class="stat-label">Horizon ETF World</div></div>
-          <div><div class="stat-value">+2 940€</div><div class="stat-label">vs 2 700€ investi</div></div>
-          <div><div class="stat-value">+8,9%</div><div class="stat-label">Rendement annualisé</div></div>
+        <p class="status"><span class="pulse" aria-hidden="true"></span> Projet en préparation — liste d'attente ouverte</p>
+        <h1>Apprends. Simule. <span class="hl">Investis.</span></h1>
+        <p class="lede">Krezio transformera <strong>l'arrondi de tes achats</strong> et ton <strong>cashback</strong> en investissement, pendant que tu apprends la finance pas à pas, sans jargon. L'appli n'est pas encore lancée : on te dit exactement où on en est, plus bas.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#waitlist">Rejoindre la liste d'attente</a>
+          <a class="btn ghost" href="#simulateur">Tester le simulateur</a>
         </div>
+        <p class="hero-note">Pas de compteur d'inscrits inventé, pas de rendement promis. Juste le projet, tel qu'il est.</p>
       </div>
-      <div class="sim-visual">
-        <div class="sim-header">
-          <div class="sim-header-title">Portefeuille simulé</div>
-          <div style="font-size:0.75rem;color:var(--muted)">ETF World · 5 ans</div>
+
+      <div class="phone" aria-label="Exemple fictif du fonctionnement de l'arrondi">
+        <div class="phone-head">
+          <h2>Tes arrondis de la semaine</h2>
+          <span class="tag-exemple">Exemple</span>
         </div>
-        <div class="sim-amount">2 940 €</div>
-        <div class="sim-change">↑ +240 € vs capital investi</div>
-        <div class="chart-bars">
-          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
-          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <p class="phone-sub">Chaque achat arrondi à l'euro supérieur, la différence mise de côté.</p>
+        <div class="tx">
+          <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h13v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M7 5c0-1 1-1 1-2M11 5c0-1 1-1 1-2"/></svg></span>
+          <div><div class="what">Café</div><div class="when">Lundi</div></div>
+          <div class="amounts"><div class="paid num">3,60&nbsp;€</div><div class="round num">+ 0,40&nbsp;€</div></div>
         </div>
-        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:0.7rem;color:var(--muted)">
-          <span>Jan</span><span>Mar</span><span>Jun</span><span>Sep</span><span>Déc</span>
+        <div class="tx">
+          <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7h-9A2 2 0 0 1 5.5 18L4 7z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg></span>
+          <div><div class="what">Courses</div><div class="when">Mercredi</div></div>
+          <div class="amounts"><div class="paid num">47,25&nbsp;€</div><div class="round num">+ 0,75&nbsp;€</div></div>
         </div>
+        <div class="tx">
+          <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>
+          <div><div class="what">Boulangerie</div><div class="when">Samedi</div></div>
+          <div class="amounts"><div class="paid num">6,80&nbsp;€</div><div class="round num">+ 0,20&nbsp;€</div></div>
+        </div>
+        <div class="phone-total">
+          <div class="lbl">Mis de côté cette semaine<small>avant tout investissement</small></div>
+          <div class="sum num">1,35&nbsp;€</div>
+        </div>
+        <p class="phone-foot">Montants fictifs, pour montrer le principe. L'arrondi automatique n'existe pas encore : voir « Où on en est ».</p>
       </div>
     </div>
   </div>
 
-  <section class="section" id="investir">
-    <div class="section-label">Modules disponibles</div>
-    <h2 class="section-title">De zéro à investisseur éclairé</h2>
-    <div style="position:relative;">
-      <button onclick="scrollModules(-1)" id="arrow-left" style="position:absolute;left:-20px;top:55%;transform:translateY(-50%);z-index:10;background:var(--surface);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;opacity:0.4;">‹</button>
-      <button onclick="scrollModules(1)" id="arrow-right" style="position:absolute;right:-20px;top:55%;transform:translateY(-50%);z-index:10;background:var(--surface);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;opacity:1;">›</button>
-      <div class="modules-row" id="modules-row">
-        <div class="module-card"><span class="module-emoji">📈</span><div class="module-title">ETF & Actions</div><div class="module-count">8 leçons · ~40 min</div><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div></div>
-        <div class="module-card"><span class="module-emoji">₿</span><div class="module-title">Crypto</div><div class="module-count">6 leçons · ~30 min</div><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div></div>
-        <div class="module-card"><span class="module-emoji">🥇</span><div class="module-title">Métaux précieux</div><div class="module-count">5 leçons · ~25 min</div><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div></div>
-        <div class="module-card"><span class="module-emoji">🏛️</span><div class="module-title">Fiscalité</div><div class="module-count">7 leçons · ~35 min</div><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div></div>
-        <div class="module-card"><span class="module-emoji">🌿</span><div class="module-title">ESG & Impact</div><div class="module-count">4 leçons · ~20 min</div><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div></div>
-        <div class="module-card" style="border-style:dashed;opacity:0.5"><span class="module-emoji">🔒</span><div class="module-title">Private Equity</div><div class="module-count">Bientôt disponible</div><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div></div>
+  <!-- ================= ÉTAT DU PROJET ================= -->
+  <section id="etat">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Où on en est, sans enjoliver</h2>
+        <p>Krezio est un projet en construction. Voici ce qui existe aujourd'hui, et ce qui est encore en préparation. Rien de plus, rien de moins.</p>
+      </div>
+      <div class="state-grid">
+        <div class="state-card">
+          <h3>Disponible dès maintenant <span class="badge now">En ligne</span></h3>
+          <ul>
+            <li>
+              <svg class="ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              <span><strong>Le simulateur pédagogique</strong> ci-dessous : il calcule vraiment, en direct, avec tes curseurs.</span>
+            </li>
+            <li>
+              <svg class="ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              <span><strong>La liste d'attente</strong> : laisse ton e-mail pour être prévenu au lancement.</span>
+            </li>
+            <li>
+              <svg class="ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              <span><strong>Cette page</strong>, qui décrit le projet et ses limites, risques compris.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="state-card">
+          <h3>En préparation <span class="badge soon">Bientôt</span></h3>
+          <ul>
+            <li>
+              <svg class="wait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span><strong>L'arrondi automatique</strong> de tes achats et le <strong>cashback</strong> : pas encore branchés, aucun argent n'est collecté.</span>
+            </li>
+            <li>
+              <svg class="wait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span><strong>Les leçons de finance</strong> gamifiées (modules ci-dessous) : en cours d'écriture.</span>
+            </li>
+            <li>
+              <svg class="wait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span><strong>Le coach IA</strong> et les comptes utilisateurs : pas encore développés.</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="cta-section" id="waitlist-cta">
-    <h2 class="cta-title">Prêt à faire<br/>travailler ton argent ?</h2>
-    <p class="cta-sub">Rejoins la bêta. C'est gratuit. C'est maintenant.</p>
-
-    <div class="counter-badge" style="margin-bottom:32px;">
-      🔥 <span id="count-cta">...</span> personnes sur la waitlist
-    </div>
-
-    <div class="waitlist-wrap">
-      <div class="waitlist-form" id="form-cta">
-        <input type="email" id="email-cta" placeholder="ton@email.com"
-          onkeydown="if(event.key==='Enter') submitWaitlist('cta')" />
-        <button class="btn-primary" id="btn-cta" onclick="submitWaitlist('cta')">Rejoindre la waitlist →</button>
+  <!-- ================= COMMENT ÇA MARCHERA ================= -->
+  <section class="alt" id="principe">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Le principe, en trois temps</h2>
+        <p>L'idée : investir de petites sommes régulièrement, sans y penser, tout en comprenant ce que tu fais.</p>
       </div>
-      <div class="form-msg" id="msg-cta"></div>
-      <div class="success-state" id="success-cta">
-        <div class="success-icon">✓</div>
-        <div class="success-title">Bienvenue dans la bêta !</div>
-        <div class="success-sub">On te prévient en premier dès l'ouverture. Merci de nous rejoindre 🙌</div>
+      <div class="steps">
+        <article class="step">
+          <div class="n" aria-hidden="true">1</div>
+          <h3>Tu dépenses, on arrondit <span class="badge soon">Bientôt</span></h3>
+          <p>Un café à 3,60&nbsp;€ devient 4,00&nbsp;€. Les 0,40&nbsp;€ de différence sont mis de côté, avec ton cashback quand il y en a.</p>
+        </article>
+        <article class="step">
+          <div class="n" aria-hidden="true">2</div>
+          <h3>Tu apprends en avançant <span class="badge soon">Bientôt</span></h3>
+          <p>Des leçons courtes, façon jeu, pour comprendre les ETF, la fiscalité ou les risques — avant de mettre un euro quelque part.</p>
+        </article>
+        <article class="step">
+          <div class="n" aria-hidden="true">3</div>
+          <h3>Tu investis à ton rythme <span class="badge soon">Bientôt</span></h3>
+          <p>Quand tu es prêt, tes arrondis partent vers l'investissement que tu choisis. Toi seul décides, Krezio ne choisit pas à ta place.</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <footer>
-    <a href="#" class="logo" style="font-size:1.1rem;">Kre<span>zio</span></a>
-    <div>Krezio · 2026</div>
-    <div>Pas de conseil financier · Simulateur pédagogique</div>
-  </footer>
+  <!-- ================= SIMULATEUR ================= -->
+  <section id="simulateur">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Simule l'effet du temps <span class="badge now">En ligne</span></h2>
+        <p>Bouge les curseurs : le calcul se refait en direct. C'est un outil pour comprendre les intérêts composés, pas une promesse de gain.</p>
+      </div>
 
-  <script>
-    // ── SUPABASE ──────────────────────────────────────────────────
-    const { createClient } = supabase
-    const sb = createClient(
-      'https://twzdtbkwormispmspjai.supabase.co',
-      'sb_publishable_2w46qHLOgKKwdhRuMN0p-w_7TTvUISX'
-    )
+      <div class="sim">
+        <div class="sim-controls">
+          <div class="ctl">
+            <label for="monthly">Arrondi mis de côté chaque mois
+              <span class="val" id="monthly-val">30&nbsp;€</span>
+            </label>
+            <p class="hint">Ce que tes arrondis et ton cashback pourraient représenter, en moyenne.</p>
+            <input type="range" id="monthly" aria-label="Arrondi mis de côté chaque mois, en euros" min="5" max="200" step="5" value="30" aria-describedby="monthly-scale">
+            <div class="scale" id="monthly-scale"><span>5&nbsp;€</span><span>200&nbsp;€</span></div>
+          </div>
 
-    // BASE = chiffre voulu - nb vrais inscrits actuels
-    // Ex : afficher 350 avec 8 inscrits → BASE = 342
-    const BASE = 342
+          <div class="ctl">
+            <label for="years">Pendant combien d'années
+              <span class="val" id="years-val">10 ans</span>
+            </label>
+            <p class="hint">Le temps compte plus que le montant de départ.</p>
+            <input type="range" id="years" aria-label="Horizon en années" min="1" max="30" step="1" value="10" aria-describedby="years-scale">
+            <div class="scale" id="years-scale"><span>1 an</span><span>30 ans</span></div>
+          </div>
 
-    function updateDisplay(total) {
-      document.getElementById('count-hero').textContent = total
-      document.getElementById('count-cta').textContent  = total
+          <div class="ctl">
+            <label for="rate">Rendement annuel hypothétique
+              <span class="val" id="rate-val">5&nbsp;%</span>
+            </label>
+            <p class="hint">Une hypothèse de calcul, pas une prévision. Mets 0&nbsp;% pour voir sans aucun gain.</p>
+            <input type="range" id="rate" aria-label="Rendement annuel hypothétique, en pour cent" min="0" max="10" step="0.5" value="5" aria-describedby="rate-scale">
+            <div class="scale" id="rate-scale"><span>0&nbsp;%</span><span>10&nbsp;%</span></div>
+          </div>
+        </div>
+
+        <div class="sim-results" aria-live="polite">
+          <p class="sim-total-lbl" id="sim-total-lbl">Total estimé au bout de 10 ans</p>
+          <p class="sim-total" id="sim-total">—</p>
+          <div class="sim-rows">
+            <div class="sim-row"><span class="k">Ce que tu auras versé</span><span class="v" id="sim-invested">—</span></div>
+            <div class="sim-row"><span class="k">Intérêts composés estimés</span><span class="v gain" id="sim-gains">—</span></div>
+          </div>
+          <div class="chart">
+            <svg id="chart" viewBox="0 0 520 220" role="img" aria-label="Graphique : évolution année par année du total estimé, part versée et intérêts"></svg>
+            <div class="legend">
+              <span><span class="sw invested" aria-hidden="true"></span> Versé par toi</span>
+              <span><span class="sw gains" aria-hidden="true"></span> Intérêts estimés</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="formula">
+        <p><strong>Le calcul, en toute transparence.</strong> Versement mensuel constant, intérêts composés chaque mois :
+        <code>Total = versement × ((1 + r)<sup>n</sup> − 1) / r</code>,
+        où <code>r = (1 + rendement annuel)<sup>1/12</sup> − 1</code> et <code>n</code> = nombre de mois.
+        Hors frais, hors impôts, hors inflation.</p>
+      </div>
+      <div class="warn" role="note">
+        <strong>Attention :</strong> ce simulateur ne promet rien. Un rendement réel peut être inférieur, nul ou négatif : investir comporte un risque de perte en capital. Les performances passées ne préjugent pas des performances futures.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODULES ================= -->
+  <section class="alt" id="modules">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Ce que tu pourras apprendre</h2>
+        <p>Six modules en préparation, écrits sans jargon. Ils n'existent pas encore : les badges te le rappellent.</p>
+      </div>
+      <div class="modules">
+        <article class="module">
+          <div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+          <h3>ETF &amp; actions <span class="badge soon">Bientôt</span></h3>
+          <p>Ce qu'est un ETF, pourquoi diversifier, et comment lire un graphique sans se faire peur.</p>
+          <p class="topics">Indices · frais · PEA et compte-titres</p>
+        </article>
+        <article class="module">
+          <div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zM9.5 12h4.5a2 2 0 0 1 0 4H9.5zM11 6v2M11 16v2"/></svg></div>
+          <h3>Crypto <span class="badge soon">Bientôt</span></h3>
+          <p>Bitcoin, stablecoins, portefeuilles : comprendre avant d'acheter, risques compris.</p>
+          <p class="topics">Volatilité · sécurité · arnaques à éviter</p>
+        </article>
+        <article class="module">
+          <div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10l2-6H5l2 6zM9 14l1.5-5h3L15 14M5 20h14"/></svg></div>
+          <h3>Métaux précieux <span class="badge soon">Bientôt</span></h3>
+          <p>Or et argent : à quoi ils servent dans un portefeuille, et ce qu'ils ne font pas.</p>
+          <p class="topics">Physique ou papier · stockage · fiscalité</p>
+        </article>
+        <article class="module">
+          <div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg></div>
+          <h3>Fiscalité <span class="badge soon">Bientôt</span></h3>
+          <p>Flat tax, abattements, enveloppes : ce que l'État prend, et comment l'anticiper.</p>
+          <p class="topics">PEA · assurance-vie · plus-values</p>
+        </article>
+        <article class="module">
+          <div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 12 4 20 4c0 8-6 15-15 15z"/><path d="M5 19c3-6 7-9 11-11"/></svg></div>
+          <h3>ESG <span class="badge soon">Bientôt</span></h3>
+          <p>Investir en accord avec tes valeurs, sans tomber dans le greenwashing.</p>
+          <p class="topics">Labels · critères réels · limites</p>
+        </article>
+        <article class="module">
+          <div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l6-4v17M10 21V11l6-3v13M16 21V13l4-2v10M2 21h20"/></svg></div>
+          <h3>Private equity <span class="badge soon">Bientôt</span></h3>
+          <p>Investir dans des entreprises non cotées : promesses, blocages et risques réels.</p>
+          <p class="topics">Illiquidité · horizons longs · frais</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WAITLIST ================= -->
+  <section class="waitlist" id="waitlist">
+    <div class="wrap">
+      <div class="wl-card">
+        <div id="wl-form-wrap">
+          <h2>Sois prévenu au lancement</h2>
+          <p>Laisse ton e-mail : on te préviendra quand Krezio ouvrira, et seulement pour ça. Pas de newsletter hebdomadaire, pas de revente de tes données.</p>
+          <form id="wl-form" novalidate>
+            <div class="form-error" id="wl-error" role="alert"></div>
+            <div class="field">
+              <label for="wl-email">Ton adresse e-mail</label>
+              <input type="email" id="wl-email" name="email" autocomplete="email" inputmode="email"
+                     placeholder="prenom@exemple.fr" required aria-describedby="wl-demo">
+            </div>
+            <label class="consent" for="wl-consent">
+              <input type="checkbox" id="wl-consent" required aria-label="J'accepte que mon e-mail soit utilisé uniquement pour me prévenir du lancement de Krezio">
+              <span><strong>J'accepte</strong> que mon e-mail soit utilisé uniquement pour me prévenir du lancement de Krezio. Je peux retirer ce consentement à tout moment.</span>
+            </label>
+            <button class="btn" type="submit">Rejoindre la liste d'attente</button>
+            <p class="demo-note" id="wl-demo">Démo locale pour l'instant : ton e-mail n'est ni envoyé ni stocké. La collecte réelle sera branchée avant la mise en ligne publique.</p>
+          </form>
+        </div>
+        <div class="wl-success" id="wl-success" role="status">
+          <div class="check" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+          </div>
+          <h3>C'est noté, merci !</h3>
+          <p id="wl-success-text">Ton inscription est simulée sur cette démo : rien n'a été envoyé ni enregistré. Quand la collecte réelle sera en place, ce message confirmera ton inscription pour de bon.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="alt" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Questions franches, réponses franches</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Krezio est-il déjà disponible ?</summary>
+          <p class="a">Non. Aujourd'hui, seuls le <strong>simulateur</strong> et la <strong>liste d'attente</strong> existent. L'appli, l'arrondi automatique, le cashback et les leçons sont en préparation, sans date de lancement annoncée pour l'instant.</p>
+        </details>
+        <details>
+          <summary>Est-ce un conseil financier ?</summary>
+          <p class="a">Non. Krezio est un outil <strong>pédagogique</strong> : il explique et simule, il ne recommande aucun placement adapté à ta situation. Pour un conseil personnalisé, adresse-toi à un conseiller en investissements financiers (CIF) enregistré.</p>
+        </details>
+        <details>
+          <summary>Combien vais-je gagner ?</summary>
+          <p class="a">Personne ne peut te le dire, et méfie-toi de qui te le promet. Le simulateur montre un <strong>calcul hypothétique</strong> : en vrai, un investissement peut rapporter moins, rien, ou te faire perdre de l'argent.</p>
+        </details>
+        <details>
+          <summary>Que devient mon e-mail ?</summary>
+          <p class="a">Sur cette démo, <strong>rien</strong> : il n'est ni envoyé ni stocké. Quand la collecte réelle sera branchée, ton e-mail servira uniquement à te prévenir du lancement, avec ton consentement explicite, et tu pourras te désinscrire à tout moment.</p>
+        </details>
+        <details>
+          <summary>Combien ça coûtera ?</summary>
+          <p class="a">Ce n'est pas encore décidé, donc on ne t'annonce pas de prix inventé. Le modèle tarifaire sera publié avant le lancement, en toute transparence.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= PIED DE PAGE ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="Krezio, retour en haut de page">
+          <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#162219"/><path d="M18 14v36M18 32l16-18M22 28l18 22" stroke="#b6ff3c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          <span>Krezio<span class="dot">.</span></span>
+        </a>
+        <p style="margin-top:10px">Apprends. Simule. Investis.<br>Projet en préparation, porté par Axel Vaton.</p>
+      </div>
+      <nav aria-label="Liens du pied de page">
+        <h3>Le projet</h3>
+        <ul>
+          <li><a href="#etat">Où on en est</a></li>
+          <li><a href="#simulateur">Simulateur</a></li>
+          <li><a href="#modules">Modules</a></li>
+          <li><a href="#waitlist">Liste d'attente</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>En clair</h3>
+        <ul>
+          <li>Pas de conseil financier</li>
+          <li>Pas de rendement promis</li>
+          <li>Pas de compteur d'inscrits inventé</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="legal">
+      <div class="risk">
+        <h3>Avertissement sur les risques</h3>
+        <p>Investir comporte des risques, y compris la perte totale du capital investi. Les simulations présentées sur cette page sont pédagogiques et hypothétiques : elles ne constituent ni une promesse de rendement, ni une recommandation d'investissement. Krezio ne fournit pas de conseil financier personnalisé.</p>
+      </div>
+      <div>
+        <h3>Mentions légales</h3>
+        <p>Krezio est un projet en préparation porté par Axel Vaton. Cette page est une présentation du projet : aucun service financier n'y est proposé, aucun argent n'y est collecté, et aucune inscription payante n'y est possible. Les coordonnées complètes de l'éditeur et de l'hébergeur seront publiées ici avant toute mise en ligne publique et toute collecte réelle de données.</p>
+      </div>
+      <div>
+        <h3>Confidentialité</h3>
+        <p>Cette page ne dépose aucun cookie de suivi et ne charge aucun outil de mesure d'audience. Le formulaire de liste d'attente est actuellement une démo locale : l'e-mail saisi reste dans ton navigateur, n'est ni envoyé ni stocké. Lorsque la collecte réelle sera activée, elle reposera sur ton consentement explicite, pour la seule finalité de te prévenir du lancement, avec possibilité de retrait et de suppression à tout moment, conformément au RGPD.</p>
+      </div>
+    </div>
+
+    <div class="copyright">
+      <span>© 2026 Krezio — projet en préparation.</span>
+      <span>Apprends. Simule. Investis.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var fmt = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+  var monthlyEl = document.getElementById("monthly");
+  var yearsEl   = document.getElementById("years");
+  var rateEl    = document.getElementById("rate");
+  var chart     = document.getElementById("chart");
+
+  function compute(monthly, years, annualRate){
+    var n = years * 12;
+    var r = Math.pow(1 + annualRate, 1/12) - 1;
+    var total = (r === 0) ? monthly * n
+                          : monthly * ((Math.pow(1 + r, n) - 1) / r);
+    var invested = monthly * n;
+    return { total: total, invested: invested, gains: total - invested, r: r };
+  }
+
+  function drawChart(monthly, years, r){
+    var W = 520, H = 220, padL = 6, padR = 6, padT = 14, padB = 26;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var series = [];
+    var max = 0;
+    for (var y = 1; y <= years; y++){
+      var n = y * 12;
+      var total = (r === 0) ? monthly * n
+                            : monthly * ((Math.pow(1 + r, n) - 1) / r);
+      var invested = monthly * n;
+      series.push({ year: y, invested: invested, gains: total - invested, total: total });
+      if (total > max) max = total;
     }
-
-    async function loadCount() {
-      try {
-        const { count, error } = await sb
-          .from('waitlist')
-          .select('*', { count: 'exact', head: true })
-        if (error) throw error
-        updateDisplay(BASE + count)
-      } catch (e) {
-        console.error('Supabase error:', e)
-        updateDisplay(BASE)
+    if (max <= 0) max = 1;
+    var gap = years > 15 ? 2 : 5;
+    var bw = Math.max(3, (plotW - gap * (years - 1)) / years);
+    var parts = [];
+    // ligne de base
+    parts.push('<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#24352a" stroke-width="1"/>');
+    for (var i = 0; i < series.length; i++){
+      var s = series[i];
+      var x = padL + i * (bw + gap);
+      var hInv = (s.invested / max) * plotH;
+      var hGain = (s.gains / max) * plotH;
+      var yInv = padT + plotH - hInv;
+      var yGain = yInv - hGain;
+      var rx = Math.min(3, bw / 2);
+      parts.push('<rect x="' + x.toFixed(1) + '" y="' + yInv.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hInv.toFixed(1) + '" fill="#5b7a5e"/>');
+      if (hGain > 0.5){
+        parts.push('<rect x="' + x.toFixed(1) + '" y="' + yGain.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hGain.toFixed(1) + '" rx="' + rx + '" fill="#b6ff3c"/>');
+      }
+      // étiquettes d'années : première, milieu, dernière
+      if (s.year === 1 || s.year === years || (years >= 10 && s.year === Math.round(years / 2))){
+        parts.push('<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#7e947f" font-size="12" font-family="ui-monospace,monospace" text-anchor="middle">an ' + s.year + '</text>');
       }
     }
-    loadCount()
+    chart.innerHTML = parts.join("");
+  }
 
-    // ── SUBMIT ────────────────────────────────────────────────────
-    async function submitWaitlist(zone) {
-      const input   = document.getElementById(`email-${zone}`)
-      const btn     = document.getElementById(`btn-${zone}`)
-      const msg     = document.getElementById(`msg-${zone}`)
-      const form    = document.getElementById(`form-${zone}`)
-      const success = document.getElementById(`success-${zone}`)
-      const email   = input.value.trim().toLowerCase()
+  function update(){
+    var monthly = parseFloat(monthlyEl.value);
+    var years   = parseInt(yearsEl.value, 10);
+    var rate    = parseFloat(rateEl.value) / 100;
 
-      input.classList.remove('error', 'ok')
-      msg.className = 'form-msg'
+    document.getElementById("monthly-val").textContent = fmt.format(monthly);
+    document.getElementById("years-val").textContent = years + (years > 1 ? " ans" : " an");
+    document.getElementById("rate-val").textContent =
+      (parseFloat(rateEl.value)).toLocaleString("fr-FR",{maximumFractionDigits:1}) + " %";
 
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        input.classList.add('error')
-        msg.className = 'form-msg error'
-        msg.textContent = 'Entre une adresse email valide.'
-        return
-      }
+    var res = compute(monthly, years, rate);
+    document.getElementById("sim-total-lbl").textContent =
+      "Total estimé au bout de " + years + (years > 1 ? " ans" : " an");
+    document.getElementById("sim-total").textContent = fmt.format(Math.round(res.total));
+    document.getElementById("sim-invested").textContent = fmt.format(Math.round(res.invested));
+    document.getElementById("sim-gains").textContent = "+ " + fmt.format(Math.round(res.gains));
+    drawChart(monthly, years, res.r);
+  }
 
-      btn.disabled = true
-      btn.textContent = '...'
-      msg.className = 'form-msg info'
-      msg.textContent = 'Inscription en cours...'
+  [monthlyEl, yearsEl, rateEl].forEach(function(el){
+    el.addEventListener("input", update);
+  });
+  update();
 
-      try {
-        const { error } = await sb
-          .from('waitlist')
-          .insert([{ email, source: zone }])
+  /* ----- Liste d'attente : démo locale, aucune donnée envoyée ----- */
+  var form = document.getElementById("wl-form");
+  var emailEl = document.getElementById("wl-email");
+  var consentEl = document.getElementById("wl-consent");
+  var errorEl = document.getElementById("wl-error");
 
-        if (error) {
-          if (error.code === '23505') {
-            input.classList.add('ok')
-            msg.className = 'form-msg success'
-            msg.textContent = '✓ Tu es déjà sur la liste !'
-            btn.disabled = false
-            btn.textContent = zone === 'hero' ? 'Je veux ma place →' : 'Rejoindre la waitlist →'
-          } else {
-            throw error
-          }
-          return
-        }
-
-        form.style.display    = 'none'
-        msg.textContent       = ''
-        success.style.display = 'flex'
-        loadCount()
-
-      } catch (e) {
-        btn.disabled = false
-        btn.textContent = zone === 'hero' ? 'Je veux ma place →' : 'Rejoindre la waitlist →'
-        msg.className = 'form-msg error'
-        msg.textContent = 'Une erreur est survenue. Réessaie dans un instant.'
-        console.error(e)
-      }
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email = emailEl.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    if (!valid){
+      errorEl.textContent = "Vérifie ton adresse e-mail : elle ne semble pas complète.";
+      errorEl.classList.add("show");
+      emailEl.focus();
+      return;
     }
-
-    // ── SCROLL NAV ────────────────────────────────────────────────
-    function scrollToWaitlist(e) {
-      e.preventDefault()
-      const top = document.getElementById('waitlist-cta').getBoundingClientRect().top + window.scrollY - 80
-      window.scrollTo({ top, behavior: 'smooth' })
-      setTimeout(() => document.getElementById('email-cta')?.focus(), 600)
+    if (!consentEl.checked){
+      errorEl.textContent = "Coche la case de consentement pour qu'on puisse te prévenir du lancement.";
+      errorEl.classList.add("show");
+      consentEl.focus();
+      return;
     }
-
-    // ── CAROUSEL ──────────────────────────────────────────────────
-    function scrollModules(dir) {
-      document.getElementById('modules-row').scrollBy({ left: dir * 240, behavior: 'smooth' })
-    }
-    document.getElementById('modules-row').addEventListener('scroll', function () {
-      document.getElementById('arrow-left').style.opacity  = this.scrollLeft > 20 ? '1' : '0.4'
-      document.getElementById('arrow-right').style.opacity = this.scrollLeft < (this.scrollWidth - this.clientWidth - 20) ? '1' : '0.4'
-    })
-
-    // ── ANIMATIONS SCROLL ─────────────────────────────────────────
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)' }
-      })
-    }, { threshold: 0.1 })
-    document.querySelectorAll('.card, .module-card, .sim-visual').forEach(el => {
-      el.style.opacity = '0'
-      el.style.transform = 'translateY(20px)'
-      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease, border-color 0.3s'
-      obs.observe(el)
-    })
-  </script>
+    errorEl.classList.remove("show");
+    document.getElementById("wl-form-wrap").style.display = "none";
+    document.getElementById("wl-success").classList.add("show");
+  });
+})();
+</script>
 </body>
 </html>
