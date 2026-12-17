@@ -513,7 +513,7 @@
               <span><strong>J'accepte</strong> que mon e-mail soit utilisé uniquement pour me prévenir du lancement de Krezio. Je peux retirer ce consentement à tout moment.</span>
             </label>
             <button class="btn" type="submit">Rejoindre la liste d'attente</button>
-            <p class="demo-note" id="wl-demo">Démo locale pour l'instant : ton e-mail n'est ni envoyé ni stocké. La collecte réelle sera branchée avant la mise en ligne publique.</p>
+            <p class="demo-note" id="wl-demo">Ton e-mail est enregistré uniquement pour te prévenir du lancement. Aucune revente, désinscription possible à tout moment.</p>
           </form>
         </div>
         <div class="wl-success" id="wl-success" role="status">
@@ -521,7 +521,7 @@
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
           </div>
           <h3>C'est noté, merci !</h3>
-          <p id="wl-success-text">Ton inscription est simulée sur cette démo : rien n'a été envoyé ni enregistré. Quand la collecte réelle sera en place, ce message confirmera ton inscription pour de bon.</p>
+          <p id="wl-success-text">Ton inscription est bien enregistrée. On te préviendra au lancement, et seulement pour ça.</p>
         </div>
       </div>
     </div>
@@ -548,7 +548,7 @@
         </details>
         <details>
           <summary>Que devient mon e-mail ?</summary>
-          <p class="a">Sur cette démo, <strong>rien</strong> : il n'est ni envoyé ni stocké. Quand la collecte réelle sera branchée, ton e-mail servira uniquement à te prévenir du lancement, avec ton consentement explicite, et tu pourras te désinscrire à tout moment.</p>
+          <p class="a">Il est enregistré avec ton consentement explicite et sert <strong>uniquement</strong> à te prévenir du lancement. Pas de newsletter hebdomadaire, pas de revente. Tu peux retirer ton consentement et demander sa suppression à tout moment.</p>
         </details>
         <details>
           <summary>Combien ça coûtera ?</summary>
@@ -600,7 +600,7 @@
       </div>
       <div>
         <h3>Confidentialité</h3>
-        <p>Cette page ne dépose aucun cookie de suivi et ne charge aucun outil de mesure d'audience. Le formulaire de liste d'attente est actuellement une démo locale : l'e-mail saisi reste dans ton navigateur, n'est ni envoyé ni stocké. Lorsque la collecte réelle sera activée, elle reposera sur ton consentement explicite, pour la seule finalité de te prévenir du lancement, avec possibilité de retrait et de suppression à tout moment, conformément au RGPD.</p>
+        <p>Cette page ne dépose aucun cookie de suivi et ne charge aucun outil de mesure d'audience. Le formulaire de liste d'attente enregistre ton e-mail, avec ton consentement explicite, pour la seule finalité de te prévenir du lancement, avec possibilité de retrait et de suppression à tout moment, conformément au RGPD.</p>
       </div>
     </div>
 
@@ -692,7 +692,9 @@
   });
   update();
 
-  /* ----- Liste d'attente : démo locale, aucune donnée envoyée ----- */
+  /* ----- Liste d'attente : collecte réelle via Supabase (clé publique) ----- */
+  var SUPABASE_URL = "https://twzdtbkwormispmspjai.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_2w46qHLOgKKwdhRuMN0p-w_7TTvUISX";
   var form = document.getElementById("wl-form");
   var emailEl = document.getElementById("wl-email");
   var consentEl = document.getElementById("wl-consent");
@@ -715,8 +717,38 @@
       return;
     }
     errorEl.classList.remove("show");
-    document.getElementById("wl-form-wrap").style.display = "none";
-    document.getElementById("wl-success").classList.add("show");
+    var btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = "Inscription en cours…";
+    fetch(SUPABASE_URL + "/rest/v1/waitlist", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({ email: email.toLowerCase(), source: "landing" })
+    }).then(function(res){
+      if (res.status === 201) {
+        document.getElementById("wl-form-wrap").style.display = "none";
+        document.getElementById("wl-success").classList.add("show");
+        return;
+      }
+      if (res.status === 409) {
+        document.getElementById("wl-success-text").textContent =
+          "Cette adresse est déjà sur la liste d'attente. On te préviendra au lancement, et seulement pour ça.";
+        document.getElementById("wl-form-wrap").style.display = "none";
+        document.getElementById("wl-success").classList.add("show");
+        return;
+      }
+      throw new Error("HTTP " + res.status);
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "Rejoindre la liste d'attente";
+      errorEl.textContent = "L'inscription n'a pas pu être enregistrée. Réessaie dans quelques instants.";
+      errorEl.classList.add("show");
+    });
   });
 })();
 </script>
